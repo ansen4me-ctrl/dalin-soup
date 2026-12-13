@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>大林盅湯手冊</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="大林盅湯手冊">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#C84B28">
+<link id="apple-touch-icon" rel="apple-touch-icon" href="">
+<link id="favicon-link" rel="icon" type="image/png" href="">
+<link id="manifest-link" rel="manifest" href="">
+<style>
+  :root {
+    --primary: #C84B28;
+    --primary-dark: #9E3618;
+    --bg: #FAF6F0;
+    --card: #FFFFFF;
+    --text: #2D241E;
+    --muted: #786A60;
+    --border: #E6DDD2;
+    --green: #1E7E34;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--text);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; padding: 14px 16px;
+    position: sticky; top: 0; z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header .title-wrap h1 { margin: 0; font-size: 17px; letter-spacing: 0.5px; }
+  header .title-wrap p { margin: 2px 0 0; font-size: 11px; opacity: 0.9; }
+  .pwa-badge {
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
+    padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;
+  }
+
+  input.tab-radio { display: none; }
+  .tab-panel { display: none; padding: 12px; max-width: 680px; margin: 0 auto; }
+  #tab1:checked ~ .panels #panel1,
+  #tab2:checked ~ .panels #panel2,
+  #tab3:checked ~ .panels #panel3,
+  #tab4:checked ~ .panels #panel4,
+  #tab5:checked ~ .panels #panel5,
+  #tab6:checked ~ .panels #panel6 { display: block; }
+
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  nav.bottom-nav label {
+    flex: 1; text-align: center; padding: 8px 2px 6px;
+    font-size: 11px; color: var(--muted); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    user-select: none;
+  }
+  nav.bottom-nav label span.ico { font-size: 18px; line-height: 1.1; }
+  #tab1:checked ~ nav.bottom-nav label[for="tab1"],
+  #tab2:checked ~ nav.bottom-nav label[for="tab2"],
+  #tab3:checked ~ nav.bottom-nav label[for="tab3"],
+  #tab4:checked ~ nav.bottom-nav label[for="tab4"],
+  #tab5:checked ~ nav.bottom-nav label[for="tab5"],
+  #tab6:checked ~ nav.bottom-nav label[for="tab6"] {
+    color: var(--primary); font-weight: 700;
+    background: #FFF5F0;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; color: var(--primary-dark);
+    margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-soup { background: #FDE8E1; color: #B83A18; }
+  .badge-set { background: #FEF3C7; color: #92400E; }
+  .badge-side { background: #E0F2FE; color: #075985; }
+  .badge-profit { background: #DCFCE7; color: #166534; }
+
+  .item-row { border-bottom: 1px dashed var(--border); padding: 10px 0; }
+  .item-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .item-name { font-weight: 700; font-size: 15px; }
+  .item-price { font-weight: 800; color: var(--primary); font-size: 15px; white-space: nowrap; }
+  .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; font-size: 12px; }
+
+  .btn {
+    border: none; border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+  .btn-danger { background: #FEE2E2; color: #B91C1C; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .form-group { display: flex; flex-direction: column; gap: 3px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label.fld { font-size: 12px; color: var(--muted); font-weight: 600; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #D5C9BC;
+    border-radius: 8px; font-size: 14px; background: #FFFDFB; color: var(--text);
+  }
+  input[type="number"].inline-num {
+    width: 66px; padding: 4px 6px; text-align: center; font-weight: 700; font-size: 13px;
+  }
+
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.tbl th, table.tbl td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.tbl th { background: #F5EDE3; color: var(--primary-dark); font-weight: 700; }
+  table.tbl td.num, table.tbl th.num { text-align: right; }
+
+  .summary-box {
+    background: linear-gradient(135deg, #FFF5EE, #FDE8D7);
+    border: 1px solid #F5C6A5; border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-cell { background: rgba(255,255,255,0.85); padding: 8px 10px; border-radius: 8px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 16px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+
+  .step-box { border-left: 3px solid var(--primary); padding-left: 10px; margin-bottom: 10px; }
+  .step-box h4 { margin: 0 0 4px; font-size: 14px; color: var(--primary-dark); }
+  .step-box p, .step-box li { margin: 0; font-size: 13px; color: var(--text); }
+  .step-box ul { margin: 4px 0 0; padding-left: 18px; }
+
+  .highlight-card {
+    background: #FFFDF7; border: 1.5px solid #E5B869;
+  }
+
+  .toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(30, 30, 30, 0.92); color: #fff;
+    padding: 8px 16px; border-radius: 20px; font-size: 13px;
+    z-index: 99; display: none; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-wrap">
+    <h1>🍲 大林國宅盅湯營運手冊</h1>
+    <p>台南南區大同路二段｜獨立 PWA 隨身版 v8.3</p>
+  </div>
+  <span class="pwa-badge" id="pwa-status">含豬油拌飯SOP</span>
+</header>
+
+<div id="toast" class="toast">已更新</div>
+
+<input type="radio" name="tabs" id="tab1" class="tab-radio" checked>
+<input type="radio" name="tabs" id="tab2" class="tab-radio">
+<input type="radio" name="tabs" id="tab3" class="tab-radio">
+<input type="radio" name="tabs" id="tab4" class="tab-radio">
+<input type="radio" name="tabs" id="tab5" class="tab-radio">
+<input type="radio" name="tabs" id="tab6" class="tab-radio">
+
+<div class="panels">
+  <!-- PANEL 1: 菜單 -->
+  <div id="panel1" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>➕ 新增自訂套餐 / 小菜 / 盅湯</span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="fld">分類</label>
+          <select id="new-cat">
+            <option value="soup">招牌盅湯</option>
+            <option value="set" selected>暖胃套餐</option>
+            <option value="side">單點小菜/主食</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="fld">品項名稱</label>
+          <input type="text" id="new-name" placeholder="例：香菇雞+豬油拌飯餐">
+        </div>
+        <div class="form-group">
+          <label class="fld">店內售價 ($)</label>
+          <input type="number" id="new-price" placeholder="110">
+        </div>
+        <div class="form-group">
+          <label class="fld">食材包材成本 ($)</label>
+          <input type="number" id="new-cost" placeholder="36.5">
+        </div>
+        <div class="form-group">
+          <label class="fld">外送獨立抽成 (%)</label>
+          <input type="number" id="new-comm" value="28" step="0.5">
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="addMenuItem()">加入聯動菜單</button>
+        </div>
+        <div class="form-group full">
+          <input type="text" id="new-desc" placeholder="備註配方/內容（選填）">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🍲 店內完整菜單與毛利總覽</span>
+        <span style="font-size:11px;color:var(--muted);">同步外送與試算</span>
+      </div>
+      <div id="menu-list"><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 經典香菇雞湯</span><span class="item-price">$85</span></div>
+      <div class="item-sub">去骨雞腿丁80g + 泡發乾香菇2朵 + 清高湯350ml</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $29｜毛利 $56 (66%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 紅棗枸杞養生雞湯</span><span class="item-price">$90</span></div>
+      <div class="item-sub">去骨雞腿丁80g + 紅棗3顆 + 枸杞5g + 山藥30g</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $30｜毛利 $60 (67%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 蛤蜊蒜頭雞湯</span><span class="item-price">$95</span></div>
+      <div class="item-sub">去骨雞腿丁70g + 七股文蛤5顆 + 蒸軟蒜頭4瓣</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $33｜毛利 $62 (65%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 蘿蔔豬軟骨湯</span><span class="item-price">$80</span></div>
+      <div class="item-sub">軟嫩豬軟骨80g + 白蘿蔔塊40g + 芹菜珠白胡椒</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $27｜毛利 $53 (66%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 山藥紅棗軟骨湯</span><span class="item-price">$90</span></div>
+      <div class="item-sub">軟嫩豬軟骨80g + 山藥塊30g + 紅棗3顆 + 枸杞5g</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $30｜毛利 $60 (67%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 雙菇梅花肉塊湯</span><span class="item-price">$85</span></div>
+      <div class="item-sub">厚切梅花豬80g + 乾香菇2朵 + 秀珍菇/金針菇30g</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $28.5｜毛利 $56.5 (66%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 剝皮辣椒雞湯</span><span class="item-price">$95</span></div>
+      <div class="item-sub">去骨雞腿丁80g + 剝皮辣椒3條 + 辣椒原汁15ml</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $31.5｜毛利 $63.5 (67%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-soup">盅湯</span> 鳳梨苦瓜雞/排骨湯</span><span class="item-price">$90</span></div>
+      <div class="item-sub">雞腿丁/豬軟骨80g + 白玉苦瓜40g + 蔭鳳梨醬20g</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $30.7｜毛利 $59.3 (66%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-set">套餐</span> A餐｜國民飽足餐</span><span class="item-price">$110</span></div>
+      <div class="item-sub">蘿蔔豬軟骨湯($80) + 古早味肉燥飯($40)</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $39｜毛利 $71 (65%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-set">套餐</span> B餐｜元氣滋補餐</span><span class="item-price">$125</span></div>
+      <div class="item-sub">經典香菇雞湯($85) + 麻油麵線($50)</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $39｜毛利 $86 (69%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-set">套餐</span> C餐｜海陸雙鮮豪華餐</span><span class="item-price">$135</span></div>
+      <div class="item-sub">蛤蜊雞/剝皮辣椒雞($95) + 古早味肉燥飯($40)</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $44｜毛利 $91 (67%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-set">套餐</span> D餐｜懷舊豬油拌飯餐</span><span class="item-price">$110</span></div>
+      <div class="item-sub">經典香菇雞湯($85) + 台南古早味豬油拌飯($35)</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $36.5｜毛利 $73.5 (67%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-side">小菜/主食</span> 台南古早味豬油拌飯</span><span class="item-price">$35</span></div>
+      <div class="item-sub">白飯200g + 億冠純豬油12ml + 東成特調醬汁18ml + 鄭記油蔥酥3g</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $7.5｜毛利 $27.5 (79%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-side">小菜/主食</span> 古早味肉燥飯</span><span class="item-price">$40</span></div>
+      <div class="item-sub">梅花豬邊角料手切滷製 + 台南後壁好米</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $12｜毛利 $28 (70%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-side">小菜/主食</span> 手工麻油麵線</span><span class="item-price">$50</span></div>
+      <div class="item-sub">純黑麻油 + 薑末油蔥 + 手工紅麵線</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $10｜毛利 $40 (80%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-side">小菜/主食</span> 滷油豆腐拼滷蛋</span><span class="item-price">$30</span></div>
+      <div class="item-sub">三角油豆腐2塊 + 滷鴨蛋/雞蛋1顆</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $11｜毛利 $19 (63%)</span></div>
+    </div><div class="item-row">
+      <div class="item-top"><span class="item-name"><span class="badge badge-side">小菜/主食</span> 蒜泥燙時蔬</span><span class="item-price">$40</span></div>
+      <div class="item-sub">當季高麗菜/大陸妹 + 蒜泥肉燥淋醬</div>
+      <div class="item-meta"><span class="badge badge-profit">成本 $13｜毛利 $27 (68%)</span></div>
+    </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🎫 社區長輩「寄湯卡（買10送1）」試算</span></div>
+      <table class="tbl">
+        <thead>
+          <tr><th>方案</th><th class="num">實收</th><th class="num">11碗成本</th><th class="num">淨毛利</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>$85 通用卡</strong><br><span style="color:var(--muted);font-size:11px;">均價 $77.3/碗</span></td>
+            <td class="num">$850</td><td class="num">$330</td>
+            <td class="num" style="color:var(--green);font-weight:700;">$520 (61%)</td>
+          </tr>
+          <tr>
+            <td><strong>$95 通用卡</strong><br><span style="color:var(--muted);font-size:11px;">均價 $86.4/碗</span></td>
+            <td class="num">$950</td><td class="num">$352</td>
+            <td class="num" style="color:var(--green);font-weight:700;">$598 (63%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PANEL 2: 做法 SOP -->
+  <div id="panel2" class="tab-panel">
+    <div class="card highlight-card">
+      <div class="card-title"><span>🍚 台南古早味豬油拌飯｜商用標準做法與比例</span></div>
+      <div class="step-box">
+        <h4>1. 台南特調甘甜醬汁（20 碗份批次預調）</h4>
+        <p>選用台南在地<strong>東成白曝油 200ml ＋ 東成醬油膏 100ml ＋ 清高湯 80ml ＋ 二砂糖 15g ＋ 白胡椒粉 1.5g</strong>，小火微煮至糖融化即關火放涼裝瓶（每碗淋 <strong>18ml</strong>）。</p>
+      </div>
+      <div class="step-box">
+        <h4>2. 商用純豬油處理（免自炸省工無油耗）</h4>
+        <p>直接使用商用<strong>億冠 100% 純豬油</strong>，營業前舀入不鏽鋼小鍋隔水保溫成液態（或常溫軟化態），每碗標準量 <strong>12ml（約 10g）</strong>，成本僅約 $0.8 元。</p>
+      </div>
+      <div class="step-box">
+        <h4>3. 單碗出餐黃金比例（成本 $7.5｜售價 $35｜毛利 78%）</h4>
+        <ul>
+          <li><strong>熱白飯</strong>：200g（粒粒分明、飯水比 1 : 1.05 煮製）。</li>
+          <li><strong>淋油增香</strong>：先淋 <strong>12ml 億冠純豬油</strong>在熱飯中心，讓油脂包裹米粒。</li>
+          <li><strong>澆淋醬汁</strong>：沿碗邊繞圈淋入 <strong>18ml 特調東成醬汁</strong>。</li>
+          <li><strong>點綴提味</strong>：撒上 <strong>3g 鄭記油蔥酥</strong>（保持酥脆），外帶建議將油蔥酥與醬汁分裝或最後放，避免悶軟。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔥 10,000ml 無味精清燉基底高湯</span></div>
+      <div class="step-box">
+        <h4>黃金比例（清澈回甘不口渴）</h4>
+        <p>雞骨架 1,500g ＋ 豬大骨 1,500g ＋ 老薑 80g ＋ 米酒 100ml ＋ 冰糖 15g ＋ 鹽 35g（0.35% 鹽度）＋ 清水 12,000ml。</p>
+      </div>
+      <div class="step-box">
+        <h4>熬煮手法</h4>
+        <p>骨頭冷水下鍋川燙洗淨血沫 → 放入 12L 清水與薑片大火煮滾 → 轉<strong>微火（水面微冒泡不翻滾）</strong>熬 2.5 小時 → 過濾雜質後加鹽、冰糖、米酒調味。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🥩 三大預煮主肉料軟化標準</span></div>
+      <div class="step-box"><h4>1. 去骨雞腿丁（3×3cm）</h4><p>川燙去血水後微火煮 <strong>10 分鐘</strong>，撈起泡冰水降溫保鮮，保持嫩彈不乾柴。</p></div>
+      <div class="step-box"><h4>2. 豬軟骨／月牙骨</h4><p>切塊川燙後加薑片、米酒燉煮 <strong>45 分鐘</strong>至軟骨脆嫩好咬（銀髮族最愛）。</p></div>
+      <div class="step-box"><h4>3. 厚切梅花豬肉塊（3×3cm）</h4><p>川燙後微火煮 <strong>25 分鐘</strong>定型保鮮，邊角碎肉直接切丁滷製古早味肉燥。</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⏱️ 每日門店營運三段式 SOP</span></div>
+      <div class="step-box">
+        <h4>開店前 60 分鐘（備料分裝）</h4>
+        <ul>
+          <li>0-20分：加熱高湯、批次預煮三大主肉料、煮白飯與預調豬油拌飯醬汁。</li>
+          <li>20-45分：依單碗克數將肉料、香菇、山藥/蘿蔔<strong>預裝進單人份內膽碗</strong>入冷藏。</li>
+          <li>45-60分：蛤蜊、枸杞、剝皮辣椒、鄭記油蔥酥置於出餐檯；750ml 防漏碗與封口機預熱。</li>
+        </ul>
+      </div>
+      <div class="step-box"><h4>營業出餐期（90 秒快出）</h4><p>取出預裝料碗 → 沖入 <strong>350ml 滾燙清高湯</strong>（點蛤蜊雞此時放生蛤蜊）→ 蒸箱大火蒸 3 分鐘（或小雪平鍋煮滾 60 秒）→ 撒枸杞/芹菜珠封口出餐。</p></div>
+      <div class="step-box"><h4>打烊收市期（30 分鐘）</h4><p>剩餘高湯務必<strong>隔水冰鎮降溫</strong>後再入冷藏防酸敗；盤點肉料、億冠豬油、東成醬油與鄭記油蔥庫存傳 LINE 叫貨。</p></div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: 外送抽成聯動 -->
+  <div id="panel3" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>🛵 單品獨立抽成定價與毛利聯動</span></div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:600;">全店批次套用抽成：</span>
+        <input type="number" id="batch-comm" value="32" class="inline-num"> %
+        <button class="btn btn-outline btn-sm" onclick="applyBatchComm()">一鍵套用全部</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin:0 0 8px;">
+        💡 可針對單一品項直接修改右側「抽成 %」（含豬油拌飯與 D 餐），系統會自動無條件進位至 5 元並同步至【🧮 試算】分頁。
+      </p>
+      <div id="delivery-list"><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 經典香菇雞湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$85)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$130</strong></span>
+        <span>實拿 <strong>$88.4</strong>｜外送毛利 <strong style="color:var(--green);">$59.4</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 紅棗枸杞養生雞湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$90)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$135</strong></span>
+        <span>實拿 <strong>$91.8</strong>｜外送毛利 <strong style="color:var(--green);">$61.8</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 蛤蜊蒜頭雞湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$95)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$140</strong></span>
+        <span>實拿 <strong>$95.2</strong>｜外送毛利 <strong style="color:var(--green);">$62.2</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 蘿蔔豬軟骨湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$80)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$120</strong></span>
+        <span>實拿 <strong>$81.6</strong>｜外送毛利 <strong style="color:var(--green);">$54.6</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 山藥紅棗軟骨湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$90)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$135</strong></span>
+        <span>實拿 <strong>$91.8</strong>｜外送毛利 <strong style="color:var(--green);">$61.8</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 雙菇梅花肉塊湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$85)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$130</strong></span>
+        <span>實拿 <strong>$88.4</strong>｜外送毛利 <strong style="color:var(--green);">$59.9</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 剝皮辣椒雞湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$95)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$140</strong></span>
+        <span>實拿 <strong>$95.2</strong>｜外送毛利 <strong style="color:var(--green);">$63.7</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 鳳梨苦瓜雞/排骨湯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$90)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>32%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$135</strong></span>
+        <span>實拿 <strong>$91.8</strong>｜外送毛利 <strong style="color:var(--green);">$61.1</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-set">套餐</span> A餐｜國民飽足餐 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$110)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>28%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$155</strong></span>
+        <span>實拿 <strong>$111.6</strong>｜外送毛利 <strong style="color:var(--green);">$72.6</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-set">套餐</span> B餐｜元氣滋補餐 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$125)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>28%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$175</strong></span>
+        <span>實拿 <strong>$126.0</strong>｜外送毛利 <strong style="color:var(--green);">$87.0</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-set">套餐</span> C餐｜海陸雙鮮豪華餐 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$135)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>28%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$190</strong></span>
+        <span>實拿 <strong>$136.8</strong>｜外送毛利 <strong style="color:var(--green);">$92.8</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-set">套餐</span> D餐｜懷舊豬油拌飯餐 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$110)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>28%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$155</strong></span>
+        <span>實拿 <strong>$111.6</strong>｜外送毛利 <strong style="color:var(--green);">$75.1</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 台南古早味豬油拌飯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$35)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>30%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$50</strong></span>
+        <span>實拿 <strong>$35.0</strong>｜外送毛利 <strong style="color:var(--green);">$27.5</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 古早味肉燥飯 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$40)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>30%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$60</strong></span>
+        <span>實拿 <strong>$42.0</strong>｜外送毛利 <strong style="color:var(--green);">$30.0</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 手工麻油麵線 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$50)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>30%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$75</strong></span>
+        <span>實拿 <strong>$52.5</strong>｜外送毛利 <strong style="color:var(--green);">$42.5</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 滷油豆腐拼滷蛋 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$30)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>30%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$45</strong></span>
+        <span>實拿 <strong>$31.5</strong>｜外送毛利 <strong style="color:var(--green);">$20.5</strong></span>
+      </div>
+    </div><div class="item-row">
+      <div class="item-top" style="align-items:center;">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 蒜泥燙時蔬 <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$40)</span></span>
+        <span style="font-size:12px;white-space:nowrap;">抽成 <strong>30%</strong></span>
+      </div>
+      <div class="item-meta" style="justify-content:space-between; margin-top:6px;">
+        <span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$60</strong></span>
+        <span>實拿 <strong>$42.0</strong>｜外送毛利 <strong style="color:var(--green);">$29.0</strong></span>
+      </div>
+    </div></div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: 叫貨清單 -->
+  <div id="panel4" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📋 台南本地批發採購與 LINE 叫貨</span>
+        <button class="btn btn-green btn-sm" onclick="copyOrderText()">📋 複製叫貨單</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin:0 0 8px;">已內建億冠豬油、東成醬油、鄭記油蔥酥與台南肉商批發參考價。</p>
+      <div id="order-list"><table class="tbl"><thead><tr><th>品項 / 規格</th><th class="num">單價($)</th><th class="num">預設量</th></tr></thead><tbody><tr>
+      <td><strong>去骨雞腿肉(切丁)</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約出 7.5 碗/斤</span></td>
+      <td class="num">$120</td>
+      <td class="num">10</td>
+    </tr><tr>
+      <td><strong>豬軟骨(月牙骨)</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約出 7.5 碗/斤</span></td>
+      <td class="num">$125</td>
+      <td class="num">6</td>
+    </tr><tr>
+      <td><strong>梅花豬肉塊</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約出 7.5 碗/斤</span></td>
+      <td class="num">$130</td>
+      <td class="num">4</td>
+    </tr><tr>
+      <td><strong>熬湯雞骨架+豬大骨</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜每日熬 20L 高湯</span></td>
+      <td class="num">$32</td>
+      <td class="num">10</td>
+    </tr><tr>
+      <td><strong>七股鮮文蛤(吐沙)</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約 35 顆/斤(出7碗)</span></td>
+      <td class="num">$115</td>
+      <td class="num">3</td>
+    </tr><tr>
+      <td><strong>埔里乾香菇(中朵)</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約 120 朵/斤</span></td>
+      <td class="num">$480</td>
+      <td class="num">1</td>
+    </tr><tr>
+      <td><strong>無硫紅棗+寧夏枸杞</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜常溫乾貨耐放</span></td>
+      <td class="num">$190</td>
+      <td class="num">1</td>
+    </tr><tr>
+      <td><strong>台灣白山藥</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜切滾刀塊泡水防黑</span></td>
+      <td class="num">$65</td>
+      <td class="num">4</td>
+    </tr><tr>
+      <td><strong>白蘿蔔</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜約出 12 碗/斤</span></td>
+      <td class="num">$22</td>
+      <td class="num">6</td>
+    </tr><tr>
+      <td><strong>白玉苦瓜</strong><br><span style="font-size:11px;color:var(--muted);">台斤(600g)｜去籽切塊川燙去苦</span></td>
+      <td class="num">$45</td>
+      <td class="num">3</td>
+    </tr><tr>
+      <td><strong>商用剝皮辣椒(大罐)</strong><br><span style="font-size:11px;color:var(--muted);">罐(1700g)｜含原汁約出 45 碗</span></td>
+      <td class="num">$240</td>
+      <td class="num">2</td>
+    </tr><tr>
+      <td><strong>餐飲桶裝蔭鳳梨醬</strong><br><span style="font-size:11px;color:var(--muted);">桶(3000g)｜約出 140 碗</span></td>
+      <td class="num">$260</td>
+      <td class="num">1</td>
+    </tr><tr>
+      <td><strong>750ml耐熱防漏湯碗+膜</strong><br><span style="font-size:11px;color:var(--muted);">組｜外帶必備不滲漏</span></td>
+      <td class="num">$4.2</td>
+      <td class="num">200</td>
+    </tr><tr>
+      <td><strong>億冠100%純豬油(桶裝)</strong><br><span style="font-size:11px;color:var(--muted);">桶(15kg)｜豬油拌飯專用(安全庫存2kg)</span></td>
+      <td class="num">$1150</td>
+      <td class="num">1</td>
+    </tr><tr>
+      <td><strong>東成白曝油/醬油膏</strong><br><span style="font-size:11px;color:var(--muted);">瓶(500ml)｜台南在地甘甜風味(安全庫存1瓶)</span></td>
+      <td class="num">$85</td>
+      <td class="num">4</td>
+    </tr><tr>
+      <td><strong>鄭記油蔥酥(商用包)</strong><br><span style="font-size:11px;color:var(--muted);">包(600g)｜酥脆不油耗(安全庫存半包)</span></td>
+      <td class="num">$165</td>
+      <td class="num">2</td>
+    </tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PANEL 5: 營業試算 -->
+  <div id="panel5" class="tab-panel">
+    <div class="summary-box">
+      <div style="font-size:13px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
+        📊 全店單日實收與毛利總計（已聯動各單品獨立抽成）
+      </div>
+      <div class="summary-grid">
+        <div class="stat-cell"><div class="stat-lbl">單日實收總營業額</div><div class="stat-val" id="tot-rev">$19,655</div></div>
+        <div class="stat-cell"><div class="stat-lbl">單日總食材包材成本</div><div class="stat-val" id="tot-cost" style="color:var(--muted);">$6,351</div></div>
+        <div class="stat-cell"><div class="stat-lbl">單日淨毛利（扣平台抽成後）</div><div class="stat-val" id="tot-profit" style="color:var(--green);">$13,304</div></div>
+        <div class="stat-cell"><div class="stat-lbl">推估月毛利（營業 26 天）</div><div class="stat-val" id="month-profit" style="color:var(--primary);">$345,899</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧮 各品項日銷量模擬（店內 vs 外送）</span>
+        <button class="btn btn-outline btn-sm" onclick="resetSimQty()">預設日銷100份</button>
+      </div>
+      <div id="sim-list"><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 經典香菇雞湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1140</span>
+      </div>
+      <div class="item-sub">店內$85 (預設14份) ｜ 外送$130 抽32% (預設6份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 紅棗枸杞養生雞湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $727</span>
+      </div>
+      <div class="item-sub">店內$90 (預設8份) ｜ 外送$135 抽32% (預設4份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 蛤蜊蒜頭雞湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1118</span>
+      </div>
+      <div class="item-sub">店內$95 (預設10份) ｜ 外送$140 抽32% (預設8份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 蘿蔔豬軟骨湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $909</span>
+      </div>
+      <div class="item-sub">店內$80 (預設12份) ｜ 外送$120 抽32% (預設5份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 山藥紅棗軟骨湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $545</span>
+      </div>
+      <div class="item-sub">店內$90 (預設6份) ｜ 外送$135 抽32% (預設3份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 雙菇梅花肉塊湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $579</span>
+      </div>
+      <div class="item-sub">店內$85 (預設6份) ｜ 外送$130 抽32% (預設4份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 剝皮辣椒雞湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1145</span>
+      </div>
+      <div class="item-sub">店內$95 (預設10份) ｜ 外送$140 抽32% (預設8份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-soup">盅湯</span> 鳳梨苦瓜雞/排骨湯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $660</span>
+      </div>
+      <div class="item-sub">店內$90 (預設7份) ｜ 外送$135 抽32% (預設4份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-set">套餐</span> A餐｜國民飽足餐</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1004</span>
+      </div>
+      <div class="item-sub">店內$110 (預設8份) ｜ 外送$155 抽28% (預設6份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-set">套餐</span> B餐｜元氣滋補餐</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1124</span>
+      </div>
+      <div class="item-sub">店內$125 (預設7份) ｜ 外送$175 抽28% (預設6份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-set">套餐</span> C餐｜海陸雙鮮豪華餐</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1103</span>
+      </div>
+      <div class="item-sub">店內$135 (預設6份) ｜ 外送$190 抽28% (預設6份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-set">套餐</span> D餐｜懷舊豬油拌飯餐</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $1039</span>
+      </div>
+      <div class="item-sub">店內$110 (預設8份) ｜ 外送$155 抽28% (預設6份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 台南古早味豬油拌飯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $632</span>
+      </div>
+      <div class="item-sub">店內$35 (預設15份) ｜ 外送$50 抽30% (預設8份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 古早味肉燥飯</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $486</span>
+      </div>
+      <div class="item-sub">店內$40 (預設12份) ｜ 外送$60 抽30% (預設5份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 手工麻油麵線</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $490</span>
+      </div>
+      <div class="item-sub">店內$50 (預設8份) ｜ 外送$75 抽30% (預設4份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 滷油豆腐拼滷蛋</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $272</span>
+      </div>
+      <div class="item-sub">店內$30 (預設10份) ｜ 外送$45 抽30% (預設4份)</div>
+    </div><div class="item-row">
+      <div class="item-top">
+        <span class="item-name"><span class="badge badge-side">小菜/主食</span> 蒜泥燙時蔬</span>
+        <span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $332</span>
+      </div>
+      <div class="item-sub">店內$40 (預設8份) ｜ 外送$60 抽30% (預設4份)</div>
+    </div></div>
+    </div>
+  </div>
+
+  <!-- PANEL 6: 設定與 PWA -->
+  <div id="panel6" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>📱 升級成「真正的獨立桌面 App」指南</span></div>
+      <div class="step-box">
+        <h4>為什麼要上傳免費空間？</h4>
+        <p>手機直接點開本機 <code>file://</code> 檔案時，部分系統預覽器會限制互動按鈕與長期記憶；只要上傳到免費靜態空間取得網址，就能變成跟 App Store 下載一樣的獨立 App（無網址列、專屬湯碗 Icon、資料永久保存）。</p>
+      </div>
+      <div class="step-box">
+        <h4>30 秒免費取得永久 App 網址（免寫程式）</h4>
+        <ul>
+          <li><strong>方法 A（最快｜Netlify Drop）</strong>：開啟 <code>app.netlify.com/drop</code>，將此檔案改名為 <code>index.html</code> 拖曳進去，立刻產生 <code>https://xxx.netlify.app</code> 網址。</li>
+          <li><strong>方法 B（GitHub Pages / Vercel）</strong>：上傳檔案並命名為 <code>index.html</code> 即可永久免費託管。</li>
+        </ul>
+      </div>
+      <div class="step-box">
+        <h4>最後一步：加入手機主畫面</h4>
+        <ul>
+          <li><strong>iPhone (Safari)</strong>：開啟您的 App 網址 → 點底部「分享」→ 選<strong>「加入主畫面」</strong>。</li>
+          <li><strong>Android (Chrome)</strong>：開啟您的 App 網址 → 點右上角「⋮」→ 選<strong>「安裝應用程式」</strong>或「加到主畫面」。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💾 資料備份與重置</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" onclick="exportBackup()">匯出備份代碼</button>
+        <button class="btn btn-outline btn-sm" onclick="importBackup()">貼上代碼還原</button>
+        <button class="btn btn-danger btn-sm" onclick="resetAllData()">重置回出廠預設</button>
+      </div>
+      <textarea id="backup-area" rows="3" placeholder="點擊「匯出備份代碼」可複製所有自訂菜單與單價設定..."></textarea>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <label for="tab1"><span class="ico">🍲</span>菜單</label>
+  <label for="tab2"><span class="ico">🔥</span>做法</label>
+  <label for="tab3"><span class="ico">🛵</span>外送</label>
+  <label for="tab4"><span class="ico">📋</span>叫貨</label>
+  <label for="tab5"><span class="ico">🧮</span>試算</label>
+  <label for="tab6"><span class="ico">⚙️</span>App設定</label>
+</nav>
+
+<script>
+(function() {
+  function initPWA() {
+    try {
+      var canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      var ctx = canvas.getContext('2d');
+      var grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#D9532F');
+      grad.addColorStop(1, '#962E12');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = 'rgba(255, 235, 205, 0.35)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(256, 256, 224, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFF5E6';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      var steamX = [196, 256, 316];
+      for (var i = 0; i < steamX.length; i++) {
+        var sx = steamX[i];
+        var offset = (i === 1) ? -14 : 0;
+        ctx.beginPath();
+        ctx.moveTo(sx, 165 + offset);
+        ctx.quadraticCurveTo(sx - 18, 135 + offset, sx, 105 + offset);
+        ctx.quadraticCurveTo(sx + 18, 75 + offset, sx, 50 + offset);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#F6E3CE';
+      ctx.beginPath();
+      ctx.ellipse(256, 215, 138, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.ellipse(256, 215, 118, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3B2316';
+      ctx.beginPath();
+      ctx.moveTo(118, 215);
+      ctx.bezierCurveTo(105, 340, 155, 415, 256, 415);
+      ctx.bezierCurveTo(357, 415, 407, 340, 394, 215);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#C86D44';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(256, 285, 112, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = 'bold 88px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('盅', 256, 318);
+
+      var iconDataUrl = canvas.toDataURL('image/png');
+      var appleIcon = document.getElementById('apple-touch-icon');
+      var favIcon = document.getElementById('favicon-link');
+      if (appleIcon) appleIcon.href = iconDataUrl;
+      if (favIcon) favIcon.href = iconDataUrl;
+
+      var manifestObj = {
+        name: "大林國宅盅湯營運手冊",
+        short_name: "大林盅湯",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#FAF6F0",
+        theme_color: "#C84B28",
+        icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+      };
+      var manifestBlob = new Blob([JSON.stringify(manifestObj)], {type: 'application/manifest+json'});
+      var manifestLink = document.getElementById('manifest-link');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      var statusEl = document.getElementById('pwa-status');
+      if (statusEl) {
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+          statusEl.textContent = '獨立 App 運行中';
+        } else if (window.location.protocol === 'file:') {
+          statusEl.textContent = '含豬油拌飯SOP';
+        } else {
+          statusEl.textContent = '可安裝為 App';
+        }
+      }
+    } catch (e) {}
+  }
+
+  var DEFAULT_MENU = [{"id": "s1", "cat": "soup", "name": "經典香菇雞湯", "price": 85, "cost": 29, "comm": 32, "desc": "去骨雞腿丁80g + 泡發乾香菇2朵 + 清高湯350ml", "inQty": 14, "delQty": 6}, {"id": "s2", "cat": "soup", "name": "紅棗枸杞養生雞湯", "price": 90, "cost": 30, "comm": 32, "desc": "去骨雞腿丁80g + 紅棗3顆 + 枸杞5g + 山藥30g", "inQty": 8, "delQty": 4}, {"id": "s3", "cat": "soup", "name": "蛤蜊蒜頭雞湯", "price": 95, "cost": 33, "comm": 32, "desc": "去骨雞腿丁70g + 七股文蛤5顆 + 蒸軟蒜頭4瓣", "inQty": 10, "delQty": 8}, {"id": "s4", "cat": "soup", "name": "蘿蔔豬軟骨湯", "price": 80, "cost": 27, "comm": 32, "desc": "軟嫩豬軟骨80g + 白蘿蔔塊40g + 芹菜珠白胡椒", "inQty": 12, "delQty": 5}, {"id": "s5", "cat": "soup", "name": "山藥紅棗軟骨湯", "price": 90, "cost": 30, "comm": 32, "desc": "軟嫩豬軟骨80g + 山藥塊30g + 紅棗3顆 + 枸杞5g", "inQty": 6, "delQty": 3}, {"id": "s6", "cat": "soup", "name": "雙菇梅花肉塊湯", "price": 85, "cost": 28.5, "comm": 32, "desc": "厚切梅花豬80g + 乾香菇2朵 + 秀珍菇/金針菇30g", "inQty": 6, "delQty": 4}, {"id": "s7", "cat": "soup", "name": "剝皮辣椒雞湯", "price": 95, "cost": 31.5, "comm": 32, "desc": "去骨雞腿丁80g + 剝皮辣椒3條 + 辣椒原汁15ml", "inQty": 10, "delQty": 8}, {"id": "s8", "cat": "soup", "name": "鳳梨苦瓜雞/排骨湯", "price": 90, "cost": 30.7, "comm": 32, "desc": "雞腿丁/豬軟骨80g + 白玉苦瓜40g + 蔭鳳梨醬20g", "inQty": 7, "delQty": 4}, {"id": "m1", "cat": "set", "name": "A餐｜國民飽足餐", "price": 110, "cost": 39, "comm": 28, "desc": "蘿蔔豬軟骨湯($80) + 古早味肉燥飯($40)", "inQty": 8, "delQty": 6}, {"id": "m2", "cat": "set", "name": "B餐｜元氣滋補餐", "price": 125, "cost": 39, "comm": 28, "desc": "經典香菇雞湯($85) + 麻油麵線($50)", "inQty": 7, "delQty": 6}, {"id": "m3", "cat": "set", "name": "C餐｜海陸雙鮮豪華餐", "price": 135, "cost": 44, "comm": 28, "desc": "蛤蜊雞/剝皮辣椒雞($95) + 古早味肉燥飯($40)", "inQty": 6, "delQty": 6}, {"id": "m4", "cat": "set", "name": "D餐｜懷舊豬油拌飯餐", "price": 110, "cost": 36.5, "comm": 28, "desc": "經典香菇雞湯($85) + 台南古早味豬油拌飯($35)", "inQty": 8, "delQty": 6}, {"id": "d0", "cat": "side", "name": "台南古早味豬油拌飯", "price": 35, "cost": 7.5, "comm": 30, "desc": "白飯200g + 億冠純豬油12ml + 東成特調醬汁18ml + 鄭記油蔥酥3g", "inQty": 15, "delQty": 8}, {"id": "d1", "cat": "side", "name": "古早味肉燥飯", "price": 40, "cost": 12, "comm": 30, "desc": "梅花豬邊角料手切滷製 + 台南後壁好米", "inQty": 12, "delQty": 5}, {"id": "d2", "cat": "side", "name": "手工麻油麵線", "price": 50, "cost": 10, "comm": 30, "desc": "純黑麻油 + 薑末油蔥 + 手工紅麵線", "inQty": 8, "delQty": 4}, {"id": "d3", "cat": "side", "name": "滷油豆腐拼滷蛋", "price": 30, "cost": 11, "comm": 30, "desc": "三角油豆腐2塊 + 滷鴨蛋/雞蛋1顆", "inQty": 10, "delQty": 4}, {"id": "d4", "cat": "side", "name": "蒜泥燙時蔬", "price": 40, "cost": 13, "comm": 30, "desc": "當季高麗菜/大陸妹 + 蒜泥肉燥淋醬", "inQty": 8, "delQty": 4}];
+  var DEFAULT_ORDERS = [{"id": "o1", "name": "去骨雞腿肉(切丁)", "unit": "台斤(600g)", "price": 120, "qty": 10, "note": "約出 7.5 碗/斤"}, {"id": "o2", "name": "豬軟骨(月牙骨)", "unit": "台斤(600g)", "price": 125, "qty": 6, "note": "約出 7.5 碗/斤"}, {"id": "o3", "name": "梅花豬肉塊", "unit": "台斤(600g)", "price": 130, "qty": 4, "note": "約出 7.5 碗/斤"}, {"id": "o4", "name": "熬湯雞骨架+豬大骨", "unit": "台斤(600g)", "price": 32, "qty": 10, "note": "每日熬 20L 高湯"}, {"id": "o5", "name": "七股鮮文蛤(吐沙)", "unit": "台斤(600g)", "price": 115, "qty": 3, "note": "約 35 顆/斤(出7碗)"}, {"id": "o6", "name": "埔里乾香菇(中朵)", "unit": "台斤(600g)", "price": 480, "qty": 1, "note": "約 120 朵/斤"}, {"id": "o7", "name": "無硫紅棗+寧夏枸杞", "unit": "台斤(600g)", "price": 190, "qty": 1, "note": "常溫乾貨耐放"}, {"id": "o8", "name": "台灣白山藥", "unit": "台斤(600g)", "price": 65, "qty": 4, "note": "切滾刀塊泡水防黑"}, {"id": "o9", "name": "白蘿蔔", "unit": "台斤(600g)", "price": 22, "qty": 6, "note": "約出 12 碗/斤"}, {"id": "o10", "name": "白玉苦瓜", "unit": "台斤(600g)", "price": 45, "qty": 3, "note": "去籽切塊川燙去苦"}, {"id": "o11", "name": "商用剝皮辣椒(大罐)", "unit": "罐(1700g)", "price": 240, "qty": 2, "note": "含原汁約出 45 碗"}, {"id": "o12", "name": "餐飲桶裝蔭鳳梨醬", "unit": "桶(3000g)", "price": 260, "qty": 1, "note": "約出 140 碗"}, {"id": "o13", "name": "750ml耐熱防漏湯碗+膜", "unit": "組", "price": 4.2, "qty": 200, "note": "外帶必備不滲漏"}, {"id": "o14", "name": "億冠100%純豬油(桶裝)", "unit": "桶(15kg)", "price": 1150, "qty": 1, "note": "豬油拌飯專用(安全庫存2kg)"}, {"id": "o15", "name": "東成白曝油/醬油膏", "unit": "瓶(500ml)", "price": 85, "qty": 4, "note": "台南在地甘甜風味(安全庫存1瓶)"}, {"id": "o16", "name": "鄭記油蔥酥(商用包)", "unit": "包(600g)", "price": 165, "qty": 2, "note": "酥脆不油耗(安全庫存半包)"}];
+  var STORAGE_KEY = 'dalin_soup_pwa_v8_3';
+  var state = { menu: [], orders: [] };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.menu) && parsed.menu.length > 0) {
+          state = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 1800);
+  }
+
+  function calcDeliveryPrice(storePrice, commPct) {
+    var rate = (parseFloat(commPct) || 0) / 100;
+    if (rate >= 0.95) rate = 0.95;
+    return Math.ceil((storePrice / (1 - rate)) / 5) * 5;
+  }
+
+  function renderMenu() {
+    var container = document.getElementById('menu-list');
+    if (!container) return;
+    var html = '';
+    for (var i = 0; i < state.menu.length; i++) {
+      var item = state.menu[i];
+      var profit = (item.price - item.cost).toFixed(1);
+      var margin = item.price > 0 ? Math.round(((item.price - item.cost) / item.price) * 100) : 0;
+      var catBadge = item.cat === 'soup' ? '<span class="badge badge-soup">盅湯</span>' :
+                     item.cat === 'set' ? '<span class="badge badge-set">套餐</span>' :
+                     '<span class="badge badge-side">小菜/主食</span>';
+      html += '<div class="item-row">' +
+        '<div class="item-top"><span class="item-name">' + catBadge + ' ' + item.name + '</span><span class="item-price">$' + item.price + '</span></div>' +
+        (item.desc ? '<div class="item-sub">' + item.desc + '</div>' : '') +
+        '<div class="item-meta" style="justify-content:space-between;">' +
+          '<span class="badge badge-profit">成本 $' + item.cost + '｜毛利 $' + profit + ' (' + margin + '%)</span>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteMenuItem(\'' + item.id + '\')">刪除</button>' +
+        '</div></div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderDelivery() {
+    var container = document.getElementById('delivery-list');
+    if (!container) return;
+    var html = '';
+    for (var i = 0; i < state.menu.length; i++) {
+      var item = state.menu[i];
+      var delPrice = calcDeliveryPrice(item.price, item.comm);
+      var netRecv = (delPrice * (1 - (item.comm / 100))).toFixed(1);
+      var delProfit = (netRecv - item.cost).toFixed(1);
+      var catBadge = item.cat === 'soup' ? '<span class="badge badge-soup">盅湯</span>' :
+                     item.cat === 'set' ? '<span class="badge badge-set">套餐</span>' :
+                     '<span class="badge badge-side">小菜/主食</span>';
+      html += '<div class="item-row">' +
+        '<div class="item-top" style="align-items:center;">' +
+          '<span class="item-name">' + catBadge + ' ' + item.name + ' <span style="font-weight:400;font-size:12px;color:var(--muted);">(店內$' + item.price + ')</span></span>' +
+          '<span style="font-size:12px;white-space:nowrap;">抽成 <input type="number" step="0.5" class="inline-num" value="' + item.comm + '" onchange="updateItemComm(\'' + item.id + '\', this.value)"> %</span>' +
+        '</div>' +
+        '<div class="item-meta" style="justify-content:space-between; margin-top:6px;">' +
+          '<span>建議外送價：<strong style="color:var(--primary);font-size:14px;">$' + delPrice + '</strong></span>' +
+          '<span>實拿 <strong>$' + netRecv + '</strong>｜外送毛利 <strong style="color:var(--green);">$' + delProfit + '</strong></span>' +
+        '</div></div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderOrders() {
+    var container = document.getElementById('order-list');
+    if (!container) return;
+    var html = '<table class="tbl"><thead><tr><th>品項 / 規格</th><th class="num">單價($)</th><th class="num">叫貨量</th></tr></thead><tbody>';
+    for (var i = 0; i < state.orders.length; i++) {
+      var o = state.orders[i];
+      html += '<tr>' +
+        '<td><strong>' + o.name + '</strong><br><span style="font-size:11px;color:var(--muted);">' + o.unit + '｜' + o.note + '</span></td>' +
+        '<td class="num"><input type="number" step="0.1" class="inline-num" style="width:58px;" value="' + o.price + '" onchange="updateOrderPrice(\'' + o.id + '\', this.value)"></td>' +
+        '<td class="num"><input type="number" class="inline-num" style="width:52px;" value="' + o.qty + '" onchange="updateOrderQty(\'' + o.id + '\', this.value)"></td>' +
+      '</tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function renderSim() {
+    var container = document.getElementById('sim-list');
+    if (!container) return;
+    var totRev = 0, totCost = 0, totProfit = 0;
+    var html = '';
+    for (var i = 0; i < state.menu.length; i++) {
+      var item = state.menu[i];
+      var inQ = parseInt(item.inQty) || 0;
+      var delQ = parseInt(item.delQty) || 0;
+      var delPrice = calcDeliveryPrice(item.price, item.comm);
+      var delNet = delPrice * (1 - (item.comm / 100));
+      var itemRev = (inQ * item.price) + (delQ * delNet);
+      var itemCost = (inQ + delQ) * item.cost;
+      var itemProfit = itemRev - itemCost;
+      totRev += itemRev; totCost += itemCost; totProfit += itemProfit;
+
+      var catBadge = item.cat === 'soup' ? '<span class="badge badge-soup">盅湯</span>' :
+                     item.cat === 'set' ? '<span class="badge badge-set">套餐</span>' :
+                     '<span class="badge badge-side">小菜/主食</span>';
+
+      html += '<div class="item-row">' +
+        '<div class="item-top"><span class="item-name">' + catBadge + ' ' + item.name + '</span><span style="font-size:12px;color:var(--green);font-weight:700;">日毛利 $' + Math.round(itemProfit) + '</span></div>' +
+        '<div class="item-sub">店內$' + item.price + ' ｜ 外送$' + delPrice + ' (抽' + item.comm + '%後實拿$' + delNet.toFixed(1) + ')</div>' +
+        '<div class="item-meta" style="justify-content:space-between;">' +
+          '<span>店內份數 <input type="number" min="0" class="inline-num" style="width:54px;" value="' + inQ + '" onchange="updateSimQty(\'' + item.id + '\', \'in\', this.value)"></span>' +
+          '<span>外送份數 <input type="number" min="0" class="inline-num" style="width:54px;" value="' + delQ + '" onchange="updateSimQty(\'' + item.id + '\', \'del\', this.value)"></span>' +
+        '</div></div>';
+    }
+    container.innerHTML = html;
+    document.getElementById('tot-rev').textContent = '$' + Math.round(totRev).toLocaleString();
+    document.getElementById('tot-cost').textContent = '$' + Math.round(totCost).toLocaleString();
+    document.getElementById('tot-profit').textContent = '$' + Math.round(totProfit).toLocaleString();
+    document.getElementById('month-profit').textContent = '$' + Math.round(totProfit * 26).toLocaleString();
+  }
+
+  function renderAll() { renderMenu(); renderDelivery(); renderOrders(); renderSim(); }
+
+  window.addMenuItem = function() {
+    var cat = document.getElementById('new-cat').value;
+    var name = document.getElementById('new-name').value.trim();
+    var price = parseFloat(document.getElementById('new-price').value);
+    var cost = parseFloat(document.getElementById('new-cost').value);
+    var comm = parseFloat(document.getElementById('new-comm').value) || 30;
+    var desc = document.getElementById('new-desc').value.trim();
+    if (!name || isNaN(price) || isNaN(cost)) { showToast('請完整填寫名稱、售價與成本'); return; }
+    state.menu.push({ id: 'c_' + Date.now(), cat: cat, name: name, price: price, cost: cost, comm: comm, desc: desc, inQty: 5, delQty: 5 });
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-price').value = '';
+    document.getElementById('new-cost').value = '';
+    document.getElementById('new-desc').value = '';
+    saveState(); renderAll(); showToast('已新增並同步至外送與試算');
+  };
+
+  window.deleteMenuItem = function(id) {
+    state.menu = state.menu.filter(function(x) { return x.id !== id; });
+    saveState(); renderAll(); showToast('已刪除品項');
+  };
+
+  window.updateItemComm = function(id, val) {
+    var c = parseFloat(val);
+    if (isNaN(c) || c < 0) c = 0;
+    for (var i = 0; i < state.menu.length; i++) { if (state.menu[i].id === id) { state.menu[i].comm = c; break; } }
+    saveState(); renderDelivery(); renderSim(); showToast('已更新單品抽成並同步試算');
+  };
+
+  window.applyBatchComm = function() {
+    var c = parseFloat(document.getElementById('batch-comm').value);
+    if (isNaN(c) || c < 0) return;
+    for (var i = 0; i < state.menu.length; i++) { state.menu[i].comm = c; }
+    saveState(); renderDelivery(); renderSim(); showToast('全店已套用 ' + c + '% 抽成');
+  };
+
+  window.updateOrderPrice = function(id, val) {
+    var p = parseFloat(val); if (isNaN(p)) return;
+    for (var i = 0; i < state.orders.length; i++) { if (state.orders[i].id === id) { state.orders[i].price = p; break; } }
+    saveState();
+  };
+
+  window.updateOrderQty = function(id, val) {
+    var q = parseInt(val); if (isNaN(q) || q < 0) q = 0;
+    for (var i = 0; i < state.orders.length; i++) { if (state.orders[i].id === id) { state.orders[i].qty = q; break; } }
+    saveState();
+  };
+
+  window.copyOrderText = function() {
+    var lines = ['【大林國宅盅湯門店｜明日叫貨單】'];
+    var estTotal = 0;
+    for (var i = 0; i < state.orders.length; i++) {
+      var o = state.orders[i];
+      if (o.qty > 0) {
+        lines.push('・' + o.name + '：' + o.qty + ' ' + o.unit.split('(')[0]);
+        estTotal += o.price * o.qty;
+      }
+    }
+    lines.push('------------------');
+    lines.push('預估採購總金額：約 $' + Math.round(estTotal));
+    var text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() { showToast('已複製叫貨單，可直接貼上 LINE'); }).catch(function() { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  };
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('已複製叫貨單'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  window.updateSimQty = function(id, type, val) {
+    var q = parseInt(val); if (isNaN(q) || q < 0) q = 0;
+    for (var i = 0; i < state.menu.length; i++) {
+      if (state.menu[i].id === id) { if (type === 'in') state.menu[i].inQty = q; else state.menu[i].delQty = q; break; }
+    }
+    saveState(); renderSim();
+  };
+
+  window.resetSimQty = function() {
+    for (var i = 0; i < state.menu.length; i++) {
+      state.menu[i].inQty = (state.menu[i].cat === 'soup') ? 8 : 5;
+      state.menu[i].delQty = (state.menu[i].cat === 'soup') ? 5 : 4;
+    }
+    saveState(); renderSim(); showToast('已恢復預設模擬銷量');
+  };
+
+  window.exportBackup = function() {
+    var area = document.getElementById('backup-area');
+    area.value = JSON.stringify(state); area.select();
+    try { document.execCommand('copy'); showToast('備份代碼已產生並複製'); } catch (e) {}
+  };
+
+  window.importBackup = function() {
+    var area = document.getElementById('backup-area');
+    try {
+      var parsed = JSON.parse(area.value.trim());
+      if (parsed && Array.isArray(parsed.menu)) { state = parsed; saveState(); renderAll(); showToast('資料還原成功！'); }
+      else { showToast('代碼格式不正確'); }
+    } catch (e) { showToast('代碼解析失敗'); }
+  };
+
+  window.resetAllData = function() {
+    if (!confirm('確定要清除所有自訂修改，恢復成出廠預設資料嗎？')) return;
+    state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+    saveState(); renderAll(); showToast('已重置回出廠預設資料');
+  };
+
+  initPWA();
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
